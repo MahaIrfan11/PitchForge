@@ -132,10 +132,12 @@ async def run_pipeline(
 ) -> LeadRun:
     """The whole thing: qualify, find a hook, write and stress-test a pitch.
 
-    Each stage gates the next: hooks only searched for PITCH/MAYBE verdicts,
-    pitch only written when a hook was found.
+    The qualify verdict is informational, not a gate: it says what their own
+    site currently states, not whether we're willing to work with them. A hook
+    search always runs as long as we have a profile to search with — a strong
+    enough hook is itself a story, even for a SKIP-labelled company with a
+    quiet website. Only the pitch step depends on a hook actually being found.
     """
-    settings = get_settings()
     llm = llm or default_client()
     providers = providers if providers is not None else default_providers()
 
@@ -144,13 +146,8 @@ async def run_pipeline(
     )
 
     verdict = run.qualification
-    worth_hooking = {label.strip() for label in settings.hook_labels.split(",")}
-    if verdict is None or verdict.label.value not in worth_hooking or verdict.profile is None:
-        run.hooks_note = (
-            f"Hooks not searched: verdict is {verdict.label.value if verdict else 'missing'}."
-            if verdict
-            else "Hooks not searched: no verdict."
-        )
+    if verdict is None or verdict.profile is None:
+        run.hooks_note = "Hooks not searched: the pipeline did not produce a usable profile."
         return run
 
     run.status = RunStatus.FINDING_HOOKS

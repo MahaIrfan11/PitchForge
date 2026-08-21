@@ -6,11 +6,15 @@ Two numbers, five rules:
     articles = how much press already exists
 
     no coverage check        -> LOW_DATA   (we could not look)
-    no signals               -> SKIP       (nothing to pitch)
+    no signals               -> SKIP       (nothing on their own site yet)
     no articles, 2+ signals  -> PITCH      (story, no competition)
     no articles, 1 signal    -> MAYBE
     1-3 articles             -> MAYBE      (some competition)
     4+ articles              -> SKIP       (story already told)
+
+This label is informational, not a gate: the pipeline still looks for a
+timely news hook regardless of the label, since a good hook can itself be
+the story for a company whose own site has nothing to point to yet.
 """
 
 from __future__ import annotations
@@ -49,8 +53,13 @@ def _reason(profile: CompanyProfile, report: CoverageReport, label: VerdictLabel
 
     if n == 0:
         return (
-            f"{profile.name} has nothing newsworthy on its site — no story to pitch, "
-            f"however quiet its press is."
+            f"Nothing on {profile.name}'s own site describes a specific, checkable "
+            f"development — a funding round, an award, a notable hire, a partnership, "
+            f"a growth milestone, a product launch — that we could quote and stand "
+            f"behind. That's not a judgement that there's no PR angle for them; it "
+            f"means one isn't sitting on the page today and would need to be "
+            f"developed directly with the client. We still look for a timely news "
+            f"hook regardless."
         )
 
     story = f"{n} story signal{'s' if n != 1 else ''} ({kinds})"
@@ -66,7 +75,10 @@ def _reason(profile: CompanyProfile, report: CoverageReport, label: VerdictLabel
     lead = {
         VerdictLabel.PITCH: "Good pay-on-results target.",
         VerdictLabel.MAYBE: "Worth a look.",
-        VerdictLabel.SKIP: "Not worth the effort.",
+        # Only reached via the over-coverage path below (n == 0 returns above) —
+        # a different situation from "nothing to work with": the story already
+        # exists, it's just not fresh anymore.
+        VerdictLabel.SKIP: "Already well covered — limited room for a fresh angle.",
     }[label]
     return f"{lead} {profile.name}: {story}, {press}."
 

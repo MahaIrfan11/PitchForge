@@ -64,8 +64,6 @@ class Settings(BaseSettings):
     # How many recent articles to show the model in one go.
     hook_shortlist_size: int = 12
     max_hooks: int = 3
-    # Only look for hooks when the lead is worth pitching.
-    hook_labels: str = "PITCH,MAYBE"
 
     # --- Pitch (Task 3) ----------------------------------------------------
     # write -> critique -> revise. Three rounds is enough; past that the model
