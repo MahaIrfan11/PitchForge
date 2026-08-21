@@ -31,7 +31,7 @@ from ..models import (
     OutletTier,
     utcnow,
 )
-from ..providers.base import CoverageProvider, ProviderError
+from ..providers.base import CoverageProvider, ProviderError, describe_provider_error
 from ..providers.gdelt import PLACEHOLDER_SECTORS
 
 log = logging.getLogger(__name__)
@@ -109,7 +109,7 @@ async def fetch_articles(
             try:
                 articles.extend(await provider.search(query, max_records=25))
             except (ProviderError, Exception) as exc:  # noqa: BLE001
-                errors.setdefault(provider.name, f"{type(exc).__name__}: {exc}"[:200])
+                errors.setdefault(provider.name, describe_provider_error(exc))
                 log.warning("hook search failed on %s for %r: %s", provider.name, query, exc)
 
     return dedupe(articles), errors

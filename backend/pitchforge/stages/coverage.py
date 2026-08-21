@@ -12,7 +12,7 @@ import asyncio
 import logging
 
 from ..models import Article, CompanyProfile, CoverageReport
-from ..providers.base import CoverageProvider, ProviderError
+from ..providers.base import CoverageProvider, ProviderError, describe_provider_error
 from ..providers.gdelt import build_queries
 from ..providers.outlets import highest_tier
 
@@ -103,7 +103,7 @@ async def check_coverage(
             index += 1
             if isinstance(outcome, Exception):
                 failed.add(name)
-                errors.setdefault(name, f"{type(outcome).__name__}: {outcome}"[:300])
+                errors.setdefault(name, describe_provider_error(outcome))
                 log.warning("provider %s failed on %r: %s", name, query, outcome)
             else:
                 ok.add(name)

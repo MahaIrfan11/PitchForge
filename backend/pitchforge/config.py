@@ -60,7 +60,7 @@ class Settings(BaseSettings):
 
     # --- Hooks (Task 2) ----------------------------------------------------
     # A story older than this is not "timely" any more.
-    hook_window_days: int = 14
+    hook_window_days: int = 60
     # How many recent articles to show the model in one go.
     hook_shortlist_size: int = 12
     max_hooks: int = 3
