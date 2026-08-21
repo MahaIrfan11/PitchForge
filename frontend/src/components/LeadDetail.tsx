@@ -77,10 +77,13 @@ export default function LeadDetail({ run }: Props) {
               finding of "no press".
             </p>
           )}
-          {verdict.coverage.providers_failed.length > 0 && (
-            <p className="warn">
-              {verdict.coverage.providers_failed.join(", ")} failed:{" "}
-              {Object.values(verdict.coverage.provider_errors).join("; ")}
+          {verdict.coverage.checked && verdict.coverage.providers_failed.length > 0 && (
+            <p className="muted small">
+              Note: {verdict.coverage.providers_failed.join(", ")}{" "}
+              {verdict.coverage.providers_failed.length === 1 ? "was" : "were"}{" "}
+              unavailable ({Object.values(verdict.coverage.provider_errors).join("; ")}) —
+              the coverage above is still complete, from{" "}
+              {verdict.coverage.providers_ok.join(", ") || "the other source"}.
             </p>
           )}
           {verdict.coverage.article_count === 0 && verdict.coverage.checked && (
